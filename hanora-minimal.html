@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hanora AI — Navigate Cultures. Launch Globally.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0a;
+    --panel:#121212;
+    --panel-2:#181818;
+    --border:#232323;
+    --borderLight:#2f2f2f;
+    --text:#f7f7f7;
+    --muted:#9a9a9a;
+    --dim:#5f5f5f;
+    --accent:#e8ff47;
+    --accentDim:rgba(232,255,71,0.1);
+    --pill:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+  ::selection{background:var(--accent);color:#000;}
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:#2a2a2a;border-radius:3px;}
+
+  .noise{
+    position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:0.02;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  body::before{
+    content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(ellipse 60% 40% at 50% 0%, rgba(255,255,255,0.05), transparent 65%);
+  }
+
+  /* ===== NAV ===== */
+  nav{
+    position:sticky;top:0;z-index:40;
+    background:rgba(10,10,10,0.72);
+    backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border);
+    transition:border-color .3s;
+  }
+  .nav-inner{
+    max-width:1160px;margin:0 auto;padding:18px 24px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-0.01em;}
+  .brand-mark{
+    width:20px;height:20px;border-radius:6px;position:relative;
+    background:linear-gradient(135deg,#fff,#8a8a8a);
+  }
+  .brand-mark::after{
+    content:'';position:absolute;inset:0;border-radius:6px;
+    background:var(--accent);opacity:0;transition:opacity .3s;
+  }
+  .brand:hover .brand-mark::after{opacity:.55;}
+  .nav-links{display:none;gap:30px;font-size:13px;color:var(--muted);}
+  .nav-links a{position:relative;padding-bottom:2px;}
+  .nav-links a::after{
+    content:'';position:absolute;left:0;bottom:-2px;width:0;height:1px;background:var(--accent);
+    transition:width .3s;
+  }
+  .nav-links a:hover{color:var(--text);}
+  .nav-links a:hover::after{width:100%;}
+  .nav-cta{
+    border:1px solid var(--border);background:var(--panel);color:var(--text);
+    padding:9px 18px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;
+    transition:all .25s;
+  }
+  .nav-cta:hover{background:var(--panel-2);border-color:var(--accent);color:var(--accent);transform:translateY(-1px);}
+  @media(min-width:760px){.nav-links{display:flex;}}
+
+  /* ===== HERO ===== */
+  header{
+    position:relative;z-index:1;padding:110px 24px 72px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    overflow:hidden;
+  }
+  .hero-glow{
+    position:absolute;width:640px;height:640px;border-radius:50%;
+    background:radial-gradient(circle,var(--accentDim),transparent 70%);
+    top:-220px;left:50%;transform:translateX(-50%);
+    pointer-events:none;filter:blur(10px);
+    z-index:-1;
+  }
+
+  .badge{
+    display:inline-flex;align-items:center;gap:12px;
+    background:var(--panel);border:1px solid var(--border);border-radius:14px;
+    padding:8px 16px;margin-bottom:36px;cursor:default;
+    opacity:0;transform:translateY(10px);animation:rise .7s .1s forwards;
+    transition:border-color .3s, transform .3s;
+  }
+  .badge:hover{border-color:var(--borderLight);transform:translateY(-2px);}
+  .badge-icon{
+    width:26px;height:26px;border-radius:7px;background:#212121;
+    display:flex;align-items:center;justify-content:center;font-size:12px;
+  }
+  .badge-text{text-align:left;}
+  .badge-title{font-size:12.5px;font-weight:600;line-height:1.3;}
+  .badge-sub{font-size:11px;color:var(--dim);line-height:1.3;}
+
+  .hero-icon{
+    width:60px;height:60px;margin-bottom:26px;
+    opacity:0;transform:translateY(10px) scale(.9);animation:rise .7s .22s forwards;
+    animation-fill-mode:forwards;
+  }
+  .hero-icon svg{animation:float 4.5s ease-in-out infinite;}
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+
+  h1.hero-title{
+    font-size:clamp(2.2rem,5.2vw,3.7rem);font-weight:800;letter-spacing:-0.03em;line-height:1.08;
+    margin-bottom:20px;max-width:760px;
+    opacity:0;transform:translateY(14px);animation:rise .7s .34s forwards;
+  }
+  h1.hero-title span{
+    background:linear-gradient(90deg,var(--muted),var(--dim));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+
+  .hero-sub{
+    font-size:17px;color:var(--muted);font-weight:400;max-width:600px;margin-bottom:16px;
+    opacity:0;transform:translateY(14px);animation:rise .7s .46s forwards;
+  }
+  .hero-sub strong{color:var(--text);font-weight:600;}
+
+  .search-wrap{
+    width:100%;max-width:560px;display:flex;align-items:center;
+    background:var(--panel);border:1px solid var(--border);border-radius:999px;
+    padding:6px 6px 6px 22px;margin-top:24px;
+    opacity:0;transform:translateY(14px);animation:rise .7s .58s forwards;
+    transition:border-color .3s, box-shadow .3s;
+  }
+  .search-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accentDim);}
+  .search-wrap input{
+    flex:1;background:transparent;border:none;outline:none;color:var(--text);
+    font-family:'Inter',sans-serif;font-size:14.5px;
+  }
+  .search-wrap input::placeholder{color:var(--dim);}
+  .search-btn{
+    background:var(--pill);color:#0a0a0a;border:none;border-radius:999px;padding:12px 22px;
+    font-family:'Inter',sans-serif;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;
+    display:flex;align-items:center;gap:6px;transition:transform .2s,background .2s;
+  }
+  .search-btn:hover{background:var(--accent);transform:translateY(-1px);}
+  .search-btn:active{transform:translateY(0) scale(.97);}
+
+  .hero-note{
+    font-size:12.5px;color:var(--dim);margin-top:16px;
+    opacity:0;animation:rise .7s .68s forwards;
+  }
+
+  .modules-caption{
+    margin-top:76px;font-size:11.5px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;
+    font-family:'JetBrains Mono',monospace;
+    opacity:0;animation:rise .7s .78s forwards;
+  }
+  .modules-row{
+    margin-top:28px;display:flex;flex-wrap:wrap;gap:28px 38px;justify-content:center;max-width:700px;
+    opacity:0;animation:rise .7s .88s forwards;
+  }
+  .module-item{display:flex;flex-direction:column;align-items:center;gap:9px;cursor:default;}
+  .module-icon{
+    width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+    font-size:19px;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.06);
+    transition:transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s;
+  }
+  .module-item:hover .module-icon{transform:translateY(-6px) scale(1.06);box-shadow:0 10px 22px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,0.1);}
+  .module-label{font-size:11.5px;color:var(--dim);}
+
+  @keyframes rise{to{opacity:1;transform:translateY(0) scale(1);}}
+
+  /* ===== marquee ===== */
+  .marquee-section{
+    border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+    overflow:hidden;padding:16px 0;background:rgba(255,255,255,0.012);position:relative;z-index:1;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+  }
+  .marquee-track{display:flex;width:max-content;animation:marquee 30s linear infinite;}
+  @keyframes marquee{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+  .marquee-item{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.15em;white-space:nowrap;margin:0 22px;}
+  .marquee-dot{color:var(--accent);margin:0 8px;}
+
+  /* ===== shared section styles ===== */
+  section{padding:104px 24px;position:relative;z-index:1;}
+  .section-container{max-width:1160px;margin:0 auto;}
+  .section-header{
+    display:flex;flex-direction:column;gap:14px;margin-bottom:56px;padding-bottom:32px;
+    border-bottom:1px solid var(--border);
+  }
+  .section-tag{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);
+    text-transform:uppercase;letter-spacing:.15em;
+  }
+  .section-title{font-size:clamp(1.9rem,3.6vw,2.7rem);font-weight:800;letter-spacing:-0.02em;line-height:1.15;}
+  .section-subtitle{color:var(--muted);font-size:14px;max-width:440px;line-height:1.6;}
+  @media(min-width:800px){
+    .section-header{flex-direction:row;justify-content:space-between;align-items:flex-end;}
+    .section-subtitle{text-align:right;}
+  }
+
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease, transform .8s ease;}
+  .reveal.active{opacity:1;transform:translateY(0);}
+
+  /* ===== intel modules grid ===== */
+  .intel-grid{display:grid;grid-template-columns:1fr;gap:14px;}
+  @media(min-width:760px){.intel-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(min-width:1024px){.intel-grid{grid-template-columns:repeat(3,1fr);}}
+  .intel-card{
+    background:var(--panel);border:1px solid var(--border);border-radius:18px;
+    padding:32px 28px;min-height:220px;display:flex;flex-direction:column;justify-content:space-between;
+    cursor:pointer;transition:all .35s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden;
+  }
+  .intel-card::before{
+    content:'';position:absolute;inset:0;border-radius:18px;padding:1px;
+    background:linear-gradient(135deg,var(--accent),transparent 40%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    opacity:0;transition:opacity .35s;pointer-events:none;
+  }
+  .intel-card:hover{transform:translateY(-5px);border-color:transparent;background:var(--panel-2);}
+  .intel-card:hover::before{opacity:1;}
+  .intel-card:hover .intel-title{color:var(--accent);}
+  .intel-card:hover .intel-arrow{color:var(--accent);transform:translateX(6px);}
+  .intel-top{display:flex;justify-content:space-between;align-items:flex-start;}
+  .intel-mod{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);}
+  .intel-num{font-size:22px;font-weight:800;color:var(--dim);}
+  .intel-title{font-size:19px;font-weight:700;margin:10px 0 8px;letter-spacing:-0.01em;transition:color .3s;}
+  .intel-desc{color:var(--muted);font-size:13.5px;line-height:1.6;}
+  .intel-arrow{
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--dim);margin-top:20px;
+    display:flex;align-items:center;gap:8px;transition:all .3s;
+  }
+
+  /* ===== steps ===== */
+  .steps-section{background:rgba(255,255,255,0.015);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+  .step-row{
+    border:1px solid var(--border);border-radius:16px;padding:26px 28px;margin-bottom:10px;
+    display:grid;grid-template-columns:52px 1fr;gap:20px;align-items:center;
+    background:var(--panel);transition:all .3s;
+  }
+  .step-row:hover{background:var(--panel-2);border-color:var(--borderLight);transform:translateX(4px);}
+  .step-num{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;color:var(--dim);}
+  .step-row.is-last .step-num{color:var(--accent);}
+  .step-content h3{font-size:17px;font-weight:700;margin-bottom:5px;letter-spacing:-0.01em;}
+  .step-content p{color:var(--muted);font-size:13.5px;line-height:1.6;}
+  .step-tag{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);text-align:right;display:none;}
+  .step-row.is-last .step-tag{color:var(--accent);}
+  @media(min-width:760px){
+    .step-row{grid-template-columns:64px 200px 1fr 90px;gap:28px;}
+    .step-tag{display:block;}
+  }
+
+  /* ===== benefits ===== */
+  .benefits-grid{display:grid;grid-template-columns:1fr;gap:44px;}
+  @media(min-width:800px){.benefits-grid{grid-template-columns:5fr 7fr;gap:64px;}}
+  .benefit-row{
+    border-bottom:1px solid var(--border);padding:22px 4px;display:flex;justify-content:space-between;
+    align-items:center;cursor:pointer;transition:padding .3s ease;position:relative;
+  }
+  .benefit-row::after{content:'';position:absolute;bottom:-1px;left:0;width:0;height:1px;background:var(--accent);transition:width .5s ease;}
+  .benefit-row:hover::after{width:100%;}
+  .benefit-row:hover{padding-left:14px;}
+  .benefit-row:hover .benefit-text{color:var(--text);}
+  .benefit-text{font-size:clamp(1.05rem,1.8vw,1.35rem);font-weight:400;letter-spacing:-0.01em;color:var(--muted);transition:color .3s;}
+  .benefit-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);}
+
+  /* ===== stats ===== */
+  .stats-section{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:72px 24px;background:rgba(255,255,255,0.015);}
+  .stats-grid{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:32px;text-align:center;}
+  @media(min-width:760px){.stats-grid{grid-template-columns:repeat(4,1fr);}}
+  .stat-num{font-size:clamp(2rem,4vw,3rem);font-weight:800;letter-spacing:-0.03em;margin-bottom:8px;}
+  .stat-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.15em;}
+
+  /* ===== final cta ===== */
+  .cta-section{text-align:center;padding:140px 24px;position:relative;overflow:hidden;}
+  .cta-glow{
+    position:absolute;width:560px;height:560px;border-radius:50%;
+    background:radial-gradient(circle,var(--accentDim),transparent 70%);
+    top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;
+  }
+  .cta-title{font-size:clamp(2.2rem,6vw,4.2rem);font-weight:800;letter-spacing:-0.03em;line-height:1;margin-bottom:22px;position:relative;z-index:1;}
+  .cta-title .dim{color:var(--dim);}
+  .cta-desc{color:var(--muted);max-width:480px;margin:0 auto 36px;font-size:16px;line-height:1.6;position:relative;z-index:1;}
+  .cta-btn{
+    background:var(--text);color:var(--bg);border:none;padding:16px 36px;border-radius:999px;
+    font-weight:700;font-size:14px;cursor:pointer;position:relative;z-index:1;transition:all .3s;
+  }
+  .cta-btn:hover{background:var(--accent);transform:translateY(-2px);box-shadow:0 12px 30px rgba(232,255,71,0.25);}
+
+  footer{border-top:1px solid var(--border);padding:36px 24px;}
+  .footer-inner{
+    max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:16px;align-items:center;
+    font-size:12.5px;color:var(--dim);
+  }
+  @media(min-width:760px){.footer-inner{flex-direction:row;justify-content:space-between;}}
+  .footer-links{display:flex;gap:26px;}
+  .footer-links a{color:var(--dim);transition:.3s;}
+  .footer-links a:hover{color:var(--accent);}
+  .foot-brand{color:var(--text);font-weight:700;}
+
+  /* ===== BOT WIDGET ===== */
+  .bot-wrap{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;align-items:flex-end;gap:12px;}
+  .bot-bubble{
+    max-width:260px;background:var(--panel);border:1px solid var(--borderLight);border-radius:16px 16px 4px 16px;
+    padding:14px 16px;font-size:13px;line-height:1.55;color:var(--text);
+    box-shadow:0 18px 40px rgba(0,0,0,0.55);
+    opacity:0;transform:translateY(8px) scale(.96);
+    transition:opacity .4s ease, transform .4s ease;
+    pointer-events:none;
+  }
+  .bot-bubble.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+  .bot-bubble .bot-tag{
+    font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--accent);
+    text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;display:flex;align-items:center;gap:6px;
+  }
+  .bot-tag-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+  .bot-avatar{
+    width:58px;height:58px;border-radius:50%;
+    background:var(--panel);border:1px solid var(--borderLight);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:0 12px 30px rgba(0,0,0,0.5);
+    transition:transform .3s, border-color .3s;
+    position:relative;
+  }
+  .bot-avatar:hover{transform:translateY(-3px) scale(1.05);border-color:var(--accent);}
+  .bot-avatar svg{width:28px;height:28px;}
+  .bot-avatar .bot-ping{
+    position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;
+    background:var(--accent);box-shadow:0 0 0 3px var(--bg);
+  }
+  .bot-avatar .bot-ping::after{
+    content:'';position:absolute;inset:0;border-radius:50%;background:var(--accent);
+    animation:ring 2s ease-out infinite;
+  }
+  @keyframes ring{0%{transform:scale(1);opacity:.7;}100%{transform:scale(2.6);opacity:0;}}
+
+  @media(max-width:520px){
+    .bot-bubble{max-width:210px;}
+    .bot-wrap{right:16px;bottom:16px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+
+<nav>
+  <div class="nav-inner">
+    <div class="brand"><div class="brand-mark"></div> Hanora AI</div>
+    <div class="nav-links">
+      <a href="#modules">Modules</a>
+      <a href="#how">How it works</a>
+      <a href="#benefits">Benefits</a>
+    </div>
+    <button class="nav-cta">Get Started →</button>
+  </div>
+</nav>
+
+<header>
+  <div class="hero-glow"></div>
+
+  <div class="badge">
+    <div class="badge-icon">🌐</div>
+    <div class="badge-text">
+      <div class="badge-title">New — Cultural Risk Scanner</div>
+      <div class="badge-sub">Scan any campaign before launch!</div>
+    </div>
+  </div>
+
+  <div class="hero-icon">
+    <svg viewBox="0 0 64 64" fill="none">
+      <rect x="14" y="10" width="36" height="40" rx="6" fill="#fff"/>
+      <rect x="22" y="22" width="6" height="8" rx="2" fill="#0a0a0a"/>
+      <rect x="36" y="22" width="6" height="8" rx="2" fill="#0a0a0a"/>
+      <rect x="24" y="38" width="16" height="4" rx="2" fill="#0a0a0a"/>
+      <rect x="18" y="50" width="4" height="8" fill="#fff"/>
+      <rect x="26" y="50" width="4" height="10" fill="#fff"/>
+      <rect x="34" y="50" width="4" height="10" fill="#fff"/>
+      <rect x="42" y="50" width="4" height="8" fill="#fff"/>
+    </svg>
+  </div>
+
+  <h1 class="hero-title">Meet Hanora, the <span>AI Cultural Analyst</span></h1>
+  <p class="hero-sub">Hanora AI evaluates marketing campaigns before international launch. <strong>Identify cultural, historical, religious, political, and social risks — then optimize for success.</strong></p>
+
+  <div class="search-wrap">
+    <input type="text" placeholder="Enter your campaign URL or description...">
+    <button class="search-btn">Analyze Now →</button>
+  </div>
+  <div class="hero-note">Free to start · No credit card required</div>
+
+  <div class="modules-caption">Hanora runs 6 intelligence modules 24/7</div>
+  <div class="modules-row" id="modules">
+    <div class="module-item">
+      <div class="module-icon" style="background:#173a2e;color:#4ade80;">🌍</div>
+      <div class="module-label">Cultural</div>
+    </div>
+    <div class="module-item">
+      <div class="module-icon" style="background:#3a1f14;color:#fb923c;">📜</div>
+      <div class="module-label">Historical</div>
+    </div>
+    <div class="module-item">
+      <div class="module-icon" style="background:#142438;color:#60a5fa;">🕊️</div>
+      <div class="module-label">Religious</div>
+    </div>
+    <div class="module-item">
+      <div class="module-icon" style="background:#2a1638;color:#c084fc;">🏛️</div>
+      <div class="module-label">Political</div>
+    </div>
+    <div class="module-item">
+      <div class="module-icon" style="background:#142438;color:#60a5fa;">👥</div>
+      <div class="module-label">Social</div>
+    </div>
+    <div class="module-item">
+      <div class="module-icon" style="background:#171717;color:#e5e5e5;">🌐</div>
+      <div class="module-label">Localize</div>
+    </div>
+  </div>
+</header>
+
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span class="marquee-item">Cultural Intelligence<span class="marquee-dot">•</span></span>
+    <span class="marquee-item">Historical Analysis<span class="marquee-dot">•</span></span>
+    <span class="marquee-item">Religious Sensitivity<span class="marquee-dot">•</span></span>
+    <span class="marquee-item">Political Risk<span class="marquee-dot">•</span></span>
+    <span class="marquee-item">Social Compliance<span class="marquee-dot">•</span></span>
+    <span class="marquee-item">Localization<span class="marquee-dot">•</span></span>
+    <span class="marquee-item">Cultural Intelligence<span class="marquee-dot">•</span></span>
+    <span class="marquee-item">Historical Analysis<span class="marquee-dot">•</span></span>
+    <span class="marquee-item">Religious Sensitivity<span class="marquee-dot">•</span></span>
+    <span class="marquee-item">Political Risk<span class="marquee-dot">•</span></span>
+    <span class="marquee-item">Social Compliance<span class="marquee-dot">•</span></span>
+    <span class="marquee-item">Localization<span class="marquee-dot">•</span></span>
+  </div>
+</div>
+
+<!-- Intelligence Modules -->
+<section id="features">
+  <div class="section-container">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-tag">>> 01. Intelligence Modules</div>
+        <h2 class="section-title">6 Intel Modules.</h2>
+      </div>
+      <p class="section-subtitle">Comprehensive risk analysis powered by advanced AI across every dimension of global marketing.</p>
+    </div>
+
+    <div class="intel-grid">
+      <div class="intel-card reveal">
+        <div class="intel-top"><span class="intel-mod">MOD_01</span><span class="intel-num">01</span></div>
+        <div>
+          <h3 class="intel-title">Cultural Intelligence</h3>
+          <p class="intel-desc">Analyze traditions, social norms, values, and communication styles across 11+ countries.</p>
+        </div>
+        <div class="intel-arrow">EXECUTE <span>→</span></div>
+      </div>
+      <div class="intel-card reveal">
+        <div class="intel-top"><span class="intel-mod">MOD_02</span><span class="intel-num">02</span></div>
+        <div>
+          <h3 class="intel-title">Historical Intelligence</h3>
+          <p class="intel-desc">Identify sensitive historical events, national memories, and commemorative dates.</p>
+        </div>
+        <div class="intel-arrow">EXECUTE <span>→</span></div>
+      </div>
+      <div class="intel-card reveal">
+        <div class="intel-top"><span class="intel-mod">MOD_03</span><span class="intel-num">03</span></div>
+        <div>
+          <h3 class="intel-title">Religious Intelligence</h3>
+          <p class="intel-desc">Check for religious symbols, practices, and culturally sensitive references.</p>
+        </div>
+        <div class="intel-arrow">EXECUTE <span>→</span></div>
+      </div>
+      <div class="intel-card reveal">
+        <div class="intel-top"><span class="intel-mod">MOD_04</span><span class="intel-num">04</span></div>
+        <div>
+          <h3 class="intel-title">Political Intelligence</h3>
+          <p class="intel-desc">Assess political sensitivity, national identity concerns, and regional issues.</p>
+        </div>
+        <div class="intel-arrow">EXECUTE <span>→</span></div>
+      </div>
+      <div class="intel-card reveal">
+        <div class="intel-top"><span class="intel-mod">MOD_05</span><span class="intel-num">05</span></div>
+        <div>
+          <h3 class="intel-title">Social Intelligence</h3>
+          <p class="intel-desc">Evaluate gender sensitivity, social expectations, and inclusivity concerns.</p>
+        </div>
+        <div class="intel-arrow">EXECUTE <span>→</span></div>
+      </div>
+      <div class="intel-card reveal">
+        <div class="intel-top"><span class="intel-mod">MOD_06</span><span class="intel-num">06</span></div>
+        <div>
+          <h3 class="intel-title">Localization Intelligence</h3>
+          <p class="intel-desc">Review language fit, cultural alignment, messaging, and visual appropriateness.</p>
+        </div>
+        <div class="intel-arrow">EXECUTE <span>→</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section id="how" class="steps-section">
+  <div class="section-container">
+    <div class="section-header reveal" style="border-bottom:none;margin-bottom:40px;">
+      <div>
+        <div class="section-tag">>> 02. Execution Flow</div>
+        <h2 class="section-title">From upload to<br>market-ready.</h2>
+      </div>
+      <p class="section-subtitle">A simple four-step pipeline takes your campaign from idea to global launch.</p>
+    </div>
+
+    <div>
+      <div class="step-row reveal">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h3>Upload Campaign</h3>
+          <p>Enter your campaign details, copy, assets, and target market for comprehensive analysis.</p>
+        </div>
+        <div class="step-tag">[INPUT]</div>
+      </div>
+      <div class="step-row reveal">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h3>AI Analysis</h3>
+          <p>Our AI evaluates across 6 intelligence modules simultaneously in real-time.</p>
+        </div>
+        <div class="step-tag">[PROCESS]</div>
+      </div>
+      <div class="step-row reveal">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h3>Get Insights</h3>
+          <p>Receive comprehensive risk scores, actionable recommendations, and safe alternatives.</p>
+        </div>
+        <div class="step-tag">[OUTPUT]</div>
+      </div>
+      <div class="step-row is-last reveal">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <h3>Launch Confidently</h3>
+          <p>Enter new markets with full cultural intelligence and expert-backed guidance.</p>
+        </div>
+        <div class="step-tag">[DEPLOY]</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Benefits -->
+<section id="benefits">
+  <div class="section-container">
+    <div class="benefits-grid">
+      <div class="reveal">
+        <div class="section-tag">>> 03. System Benefits</div>
+        <h2 class="section-title" style="margin-bottom:20px;">Why Global Brands Need Hanora</h2>
+        <p style="color:var(--muted);line-height:1.7;font-size:14.5px;">Entering new markets is complex. Hanora AI makes it simple, safe, and data-driven with comprehensive cultural intelligence.</p>
+      </div>
+      <div>
+        <div class="benefit-row reveal"><span class="benefit-text">Avoid costly campaign failures</span><span class="benefit-num">[01]</span></div>
+        <div class="benefit-row reveal"><span class="benefit-text">Enter new markets with confidence</span><span class="benefit-num">[02]</span></div>
+        <div class="benefit-row reveal"><span class="benefit-text">Protect brand reputation globally</span><span class="benefit-num">[03]</span></div>
+        <div class="benefit-row reveal"><span class="benefit-text">AI recommendations in minutes</span><span class="benefit-num">[04]</span></div>
+        <div class="benefit-row reveal"><span class="benefit-text">6 intelligence modules unified</span><span class="benefit-num">[05]</span></div>
+        <div class="benefit-row reveal"><span class="benefit-text">Launch without cultural missteps</span><span class="benefit-num">[06]</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<div class="stats-section">
+  <div class="stats-grid reveal">
+    <div><div class="stat-num" data-count="11" data-suffix="+">0</div><div class="stat-label">Countries Covered</div></div>
+    <div><div class="stat-num" data-count="6" data-suffix="">0</div><div class="stat-label">Intel Modules</div></div>
+    <div><div class="stat-num" data-count="5" data-prefix="&lt;" data-suffix="m">0</div><div class="stat-label">Analysis Time</div></div>
+    <div><div class="stat-num" data-count="99" data-suffix="%">0</div><div class="stat-label">Risk Detection</div></div>
+  </div>
+</div>
+
+<!-- Final CTA -->
+<section class="cta-section">
+  <div class="cta-glow"></div>
+  <div class="section-tag reveal" style="justify-content:center;display:flex;margin-bottom:18px;">>> 04. Final Execution</div>
+  <h2 class="cta-title reveal">Ready to <span class="dim">Launch?</span></h2>
+  <p class="cta-desc reveal">Join global brands using Hanora AI to enter new markets with confidence and cultural intelligence.</p>
+  <button class="cta-btn reveal">Get Started Free →</button>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div><span class="foot-brand">Hanora AI</span> © 2026 — Navigate Cultures. Launch Globally.</div>
+    <div class="footer-links">
+      <a href="#">GitHub</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">Privacy</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Bot Widget -->
+<div class="bot-wrap">
+  <div class="bot-bubble" id="botBubble">
+    <div class="bot-tag"><span class="bot-tag-dot"></span>HANORA BOT</div>
+    <span id="botText">Hi! I'm Hanora Bot 👋 I'll share a few quick stats while you look around.</span>
+  </div>
+  <div class="bot-avatar" id="botAvatar">
+    <div class="bot-ping"></div>
+    <svg viewBox="0 0 64 64" fill="none">
+      <rect x="14" y="10" width="36" height="40" rx="6" fill="#fff"/>
+      <rect x="22" y="22" width="6" height="8" rx="2" fill="#0a0a0a"/>
+      <rect x="36" y="22" width="6" height="8" rx="2" fill="#0a0a0a"/>
+      <rect x="24" y="38" width="16" height="4" rx="2" fill="#0a0a0a"/>
+      <rect x="18" y="50" width="4" height="8" fill="#fff"/>
+      <rect x="26" y="50" width="4" height="10" fill="#fff"/>
+      <rect x="34" y="50" width="4" height="10" fill="#fff"/>
+      <rect x="42" y="50" width="4" height="8" fill="#fff"/>
+    </svg>
+  </div>
+</div>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('active'), i * 40);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Count-up stats
+  const statObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.querySelectorAll('.stat-num').forEach(el => {
+        const target = parseInt(el.dataset.count, 10);
+        const prefix = el.dataset.prefix || '';
+        const suffix = el.dataset.suffix || '';
+        let cur = 0;
+        const step = Math.max(1, Math.round(target / 40));
+        const tick = () => {
+          cur += step;
+          if (cur >= target) { el.textContent = prefix + target + suffix; return; }
+          el.textContent = prefix + cur + suffix;
+          requestAnimationFrame(tick);
+        };
+        tick();
+      });
+      statObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.4 });
+  document.querySelectorAll('.stats-grid').forEach(el => statObserver.observe(el));
+
+  // Bot widget: cycle through stat/info messages every 5s
+  const botMessages = [
+    "🌍 I scan 11+ countries for cultural risk before you ever launch.",
+    "⚡ Average campaign analysis takes under 5 minutes.",
+    "🛡️ 99% risk detection accuracy across all 6 intelligence modules.",
+    "📜 I flag sensitive historical dates so your timing never backfires.",
+    "🕊️ Religious symbols & references get checked automatically.",
+    "🏛️ I catch political sensitivities before your PR team has to.",
+    "👥 Social & gender sensitivity is reviewed on every scan.",
+    "🌐 Localization checks make sure your message actually lands.",
+    "🚀 Free to start — no credit card required. Try a scan!",
+  ];
+  let botIndex = 0;
+  const botBubble = document.getElementById('botBubble');
+  const botText = document.getElementById('botText');
+  const botAvatar = document.getElementById('botAvatar');
+  let botVisible = true;
+  let botTimer = null;
+
+  function showBotMessage(msg) {
+    botBubble.classList.remove('show');
+    setTimeout(() => {
+      botText.textContent = msg;
+      if (botVisible) botBubble.classList.add('show');
+    }, 250);
+  }
+
+  function startBotCycle() {
+    botTimer = setInterval(() => {
+      botIndex = (botIndex + 1) % botMessages.length;
+      showBotMessage(botMessages[botIndex]);
+    }, 5000);
+  }
+
+  setTimeout(() => { botBubble.classList.add('show'); }, 1600);
+  startBotCycle();
+
+  botAvatar.addEventListener('click', () => {
+    botVisible = !botVisible;
+    if (botVisible) {
+      botBubble.classList.add('show');
+    } else {
+      botBubble.classList.remove('show');
+    }
+  });
+</script>
+
+</body>
+</html>

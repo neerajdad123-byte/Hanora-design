@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hanora AI — Navigate Cultures. Launch Globally.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --surface: #0a0a0a;
+            --surfaceHover: #111111;
+            --border: #1c1c1c;
+            --borderLight: #2a2a2a;
+            --text: #ffffff;
+            --textMuted: #888888;
+            --textDim: #555555;
+            --accent: #e8ff47;
+            --accentDim: rgba(232, 255, 71, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.5;
+        }
+
+        ::selection {
+            background: var(--accent);
+            color: #000;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 3px;
+        }
+
+        /* Noise */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Boot */
+        #boot {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+        #boot.done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .boot-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--textDim);
+            width: 320px;
+        }
+        .boot-text p {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        .boot-ok {
+            color: var(--text);
+        }
+        .boot-ready {
+            margin-top: 24px;
+            color: var(--text);
+            font-size: 16px;
+        }
+
+        .blink {
+            animation: blink 1.2s step-end infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1 }
+            50% { opacity: 0 }
+        }
+
+        /* Nav */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 50;
+            border-bottom: 1px solid var(--border);
+            background: rgba(5, 5, 5, 0.85);
+            backdrop-filter: blur(20px);
+        }
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1 }
+            50% { opacity: 0.5 }
+        }
+        .nav-brand span {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: -0.02em;
+        }
+        .nav-version {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--textDim);
+            margin-left: 8px;
+        }
+        .nav-links {
+            display: none;
+            gap: 32px;
+        }
+        .nav-links a {
+            color: var(--textDim);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover {
+            color: var(--text);
+        }
+        .nav-btn {
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            padding: 8px 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Hero */
+        header {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding-top: 80px;
+        }
+        .hero-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            pointer-events: none;
+        }
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent);
+            top: 10%;
+            left: -10%;
+            opacity: 0.12;
+        }
+        .orb-2 {
+            width: 350px;
+            height: 350px;
+            background: #fff;
+            bottom: 10%;
+            right: -10%;
+            opacity: 0.08;
+        }
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.2;
+            animation: scan 8s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 0.2; }
+            90% { opacity: 0.2; }
+            100% { top: 100%; opacity: 0; }
+        }
+        .hero-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 0 24px;
+            position: relative;
+            z-index: 10;
+        }
+        .hero-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--textDim);
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.8s 2.4s forwards;
+        }
+        .hero-tag-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+        .hero-title {
+            font-size: clamp(3rem, 10vw, 9rem);
+            font-weight: 700;
+            line-height: 0.9;
+            letter-spacing: -0.04em;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(40px);
+            animation: fadeUp 0.9s 2.5s forwards;
+        }
+        .hero-title .dim {
+            color: var(--textDim);
+        }
+        .hero-title .accent {
+            color: var(--accent);
+        }
+        .hero-desc {
+            max-width: 640px;
+            margin-bottom: 48px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.8s 2.7s forwards;
+        }
+        .hero-desc p {
+            font-size: 18px;
+            color: var(--textMuted);
+            font-weight: 300;
+            line-height: 1.7;
+            border-left: 2px solid var(--accent);
+            padding-left: 24px;
+        }
+        .hero-desc strong {
+            color: var(--text);
+            font-weight: 500;
+        }
+        .hero-input-wrap {
+            max-width: 560px;
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 5px;
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.8s 2.9s forwards;
+        }
+        .hero-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px 20px;
+            color: var(--text);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            outline: none;
+        }
+        .hero-input::placeholder {
+            color: var(--textDim);
+        }
+        .hero-input-btn {
+            background: var(--text);
+            color: var(--bg);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 999px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+            white-space: nowrap;
+        }
+        .hero-input-btn:hover {
+            background: var(--accent);
+        }
+        .hero-input-note {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--textDim);
+            margin-top: 12px;
+            margin-left: 20px;
+            opacity: 0;
+            animation: fadeUp 0.8s 3.1s forwards;
+        }
+        .hero-bottom {
+            position: absolute;
+            bottom: 40px;
+            left: 24px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--textDim);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            opacity: 0;
+            animation: fadeUp 0.8s 3.3s forwards;
+        }
+        .hero-bottom-line {
+            width: 64px;
+            height: 1px;
+            background: var(--border);
+        }
+        .hero-bottom .accent {
+            color: var(--accent);
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Marquee */
+        .marquee-section {
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            padding: 16px 0;
+            background: rgba(255,255,255,0.01);
+        }
+        .marquee-track {
+            display: flex;
+            animation: marquee 30s linear infinite;
+            width: max-content;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .marquee-item {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--textDim);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            white-space: nowrap;
+            margin: 0 24px;
+        }
+        .marquee-dot {
+            color: var(--accent);
+            margin: 0 8px;
+        }
+
+        /* Section Base */
+        section {
+            padding: 96px 24px;
+        }
+        .section-container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+        .section-header {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 64px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid var(--border);
+        }
+        .section-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 12px;
+        }
+        .section-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.03em;
+        }
+        .section-subtitle {
+            color: var(--textMuted);
+            font-size: 14px;
+            max-width: 400px;
+            margin-top: 16px;
+            line-height: 1.6;
+        }
+
+        /* Reveal on scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Intel Cards */
+        .intel-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+        }
+        .intel-card {
+            background: var(--bg);
+            padding: 40px;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        .intel-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .intel-card:hover {
+            background: rgba(232, 255, 71, 0.03);
+            transform: translateY(-2px);
+        }
+        .intel-card:hover::before {
+            opacity: 1;
+        }
+        .intel-card:hover .intel-title {
+            color: var(--accent);
+        }
+        .intel-card:hover .intel-num {
+            color: var(--accent);
+        }
+        .intel-card:hover .intel-arrow {
+            color: var(--accent);
+            transform: translateX(6px);
+        }
+        .intel-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .intel-mod {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--textDim);
+        }
+        .intel-num {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--textDim);
+            transition: color 0.3s;
+        }
+        .intel-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            transition: color 0.3s;
+            letter-spacing: -0.02em;
+        }
+        .intel-desc {
+            color: var(--textMuted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .intel-arrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--textDim);
+            margin-top: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        /* Steps */
+        .steps-section {
+            background: rgba(255,255,255,0.02);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        .steps-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 30%;
+            height: 100%;
+            background: linear-gradient(to left, rgba(232,255,71,0.03), transparent);
+            pointer-events: none;
+        }
+        .step-row {
+            border: 1px solid var(--border);
+            padding: 28px;
+            margin-bottom: 8px;
+            display: grid;
+            grid-template-columns: 60px 1fr;
+            gap: 20px;
+            align-items: center;
+            background: var(--bg);
+            transition: background 0.3s;
+        }
+        .step-row:hover {
+            background: rgba(255,255,255,0.02);
+        }
+        .step-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--textDim);
+        }
+        .step-row:last-child .step-num {
+            color: var(--accent);
+        }
+        .step-content h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.01em;
+        }
+        .step-content p {
+            color: var(--textMuted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .step-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--textDim);
+            text-align: right;
+            display: none;
+        }
+        .step-row:last-child .step-tag {
+            color: var(--accent);
+        }
+
+        /* Benefits */
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 48px;
+        }
+        .benefit-row {
+            border-bottom: 1px solid var(--border);
+            padding: 24px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: padding 0.3s ease;
+            position: relative;
+        }
+        .benefit-row::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.5s ease;
+        }
+        .benefit-row:hover::after {
+            width: 100%;
+        }
+        .benefit-row:hover {
+            padding-left: 12px;
+        }
+        .benefit-text {
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            font-weight: 300;
+            letter-spacing: -0.01em;
+        }
+        .benefit-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--textDim);
+        }
+
+        /* Stats */
+        .stats-section {
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 64px 24px;
+            background: rgba(255,255,255,0.015);
+        }
+        .stats-grid {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+            text-align: center;
+        }
+        .stat-num {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 8px;
+        }
+        .stat-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--textDim);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        /* Footer / CTA */
+        footer {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 96px 24px;
+        }
+        .footer-orb {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: var(--accent);
+            border-radius: 50%;
+            filter: blur(150px);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.08;
+            pointer-events: none;
+        }
+        .footer-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        .footer-title {
+            font-size: clamp(3rem, 8vw, 8rem);
+            font-weight: 700;
+            line-height: 0.9;
+            letter-spacing: -0.04em;
+            margin-bottom: 32px;
+        }
+        .footer-title .dim {
+            color: var(--textDim);
+        }
+        .footer-desc {
+            color: var(--textMuted);
+            max-width: 560px;
+            margin: 0 auto 48px;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+        .footer-btn {
+            border: 1px solid var(--text);
+            background: transparent;
+            color: var(--text);
+            padding: 16px 40px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: color 0.4s;
+            z-index: 1;
+        }
+        .footer-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--text);
+            transition: left 0.4s ease;
+            z-index: -1;
+        }
+        .footer-btn:hover::before {
+            left: 0;
+        }
+        .footer-btn:hover {
+            color: var(--bg);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+            padding-top: 32px;
+        }
+        .footer-bottom-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--textDim);
+        }
+        .footer-bottom a {
+            color: var(--textDim);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .footer-bottom a:hover {
+            color: var(--accent);
+        }
+        .footer-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .nav-links {
+                display: flex;
+            }
+            .section-header {
+                flex-direction: row;
+                align-items: flex-end;
+            }
+            .section-subtitle {
+                margin-top: 0;
+                text-align: right;
+            }
+            .intel-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .step-row {
+                grid-template-columns: 80px 200px 1fr 80px;
+                gap: 32px;
+            }
+            .step-tag {
+                display: block;
+            }
+            .benefits-grid {
+                grid-template-columns: 5fr 7fr;
+                gap: 64px;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .footer-bottom-inner {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+        }
+        @media (min-width: 1024px) {
+            .intel-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            section {
+                padding: 128px 48px;
+            }
+            .hero-container {
+                padding: 0 48px;
+            }
+            .hero-bottom {
+                left: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="noise"></div>
+
+    <!-- Boot Screen -->
+    <div id="boot">
+        <div class="boot-text">
+            <p><span>> initializing hanora_os...</span><span class="boot-ok">OK</span></p>
+            <p><span>> loading intelligence_modules...</span><span class="boot-ok">OK</span></p>
+            <p><span>> mounting cultural_db...</span><span class="boot-ok">OK</span></p>
+            <p><span>> establishing secure connection...</span><span class="boot-ok">OK</span></p>
+            <p class="boot-ready">> system ready.<span class="blink">_</span></p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="nav-brand">
+                <div class="nav-dot"></div>
+                <span>HANORA_AI</span>
+                <span class="nav-version">v2.0.1</span>
+            </div>
+            <div class="nav-links">
+                <a href="#features">Modules</a>
+                <a href="#how">Process</a>
+                <a href="#benefits">Benefits</a>
+            </div>
+            <button class="nav-btn">Run Scan</button>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header>
+        <div class="hero-orb orb-1"></div>
+        <div class="hero-orb orb-2"></div>
+        <div class="scan-line"></div>
+
+        <div class="hero-container">
+            <div class="hero-tag">
+                <div class="hero-tag-dot"></div>
+                <span>GLOBAL CAMPAIGN INTELLIGENCE // SYSTEM ONLINE</span>
+            </div>
+
+            <h1 class="hero-title">
+                Navigate<br>
+                <span class="dim">Cultures.</span><br>
+                <span class="dim">Launch</span> Globally.<span class="blink accent">_</span>
+            </h1>
+
+            <div class="hero-desc">
+                <p>
+                    Hanora AI evaluates marketing campaigns before international launch. 
+                    <strong>Identify cultural, historical, religious, political, and social risks—then optimize for success.</strong>
+                </p>
+            </div>
+
+            <div class="hero-input-wrap">
+                <input type="text" placeholder="Enter your campaign URL or description..." class="hero-input">
+                <button class="hero-input-btn">Analyze Now →</button>
+            </div>
+            <p class="hero-input-note">Free analysis • No credit card required</p>
+        </div>
+
+        <div class="hero-bottom">
+            <span>SCROLL TO INITIALIZE</span>
+            <div class="hero-bottom-line"></div>
+            <span class="accent">01/04</span>
+        </div>
+    </header>
+
+    <!-- Marquee -->
+    <div class="marquee-section">
+        <div class="marquee-track">
+            <span class="marquee-item">Cultural Intelligence<span class="marquee-dot">•</span></span>
+            <span class="marquee-item">Historical Analysis<span class="marquee-dot">•</span></span>
+            <span class="marquee-item">Religious Sensitivity<span class="marquee-dot">•</span></span>
+            <span class="marquee-item">Political Risk<span class="marquee-dot">•</span></span>
+            <span class="marquee-item">Social Compliance<span class="marquee-dot">•</span></span>
+            <span class="marquee-item">Localization<span class="marquee-dot">•</span></span>
+            <span class="marquee-item">Cultural Intelligence<span class="marquee-dot">•</span></span>
+            <span class="marquee-item">Historical Analysis<span class="marquee-dot">•</span></span>
+            <span class="marquee-item">Religious Sensitivity<span class="marquee-dot">•</span></span>
+            <span class="marquee-item">Political Risk<span class="marquee-dot">•</span></span>
+            <span class="marquee-item">Social Compliance<span class="marquee-dot">•</span></span>
+            <span class="marquee-item">Localization<span class="marquee-dot">•</span></span>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <section id="features">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <div>
+                    <div class="section-tag">>> 01. INTELLIGENCE_MODULES</div>
+                    <h2 class="section-title">6 Intel<br>Modules.</h2>
+                </div>
+                <p class="section-subtitle">Comprehensive risk analysis powered by advanced AI across every dimension of global marketing.</p>
+            </div>
+
+            <div class="intel-grid">
+                <div class="intel-card reveal">
+                    <div class="intel-top">
+                        <span class="intel-mod">MOD_01</span>
+                        <span class="intel-num">01</span>
+                    </div>
+                    <div>
+                        <h3 class="intel-title">Cultural Intelligence</h3>
+                        <p class="intel-desc">Analyze traditions, social norms, values, and communication styles across 11+ countries.</p>
+                    </div>
+                    <div class="intel-arrow">EXECUTE <span>→</span></div>
+                </div>
+
+                <div class="intel-card reveal">
+                    <div class="intel-top">
+                        <span class="intel-mod">MOD_02</span>
+                        <span class="intel-num">02</span>
+                    </div>
+                    <div>
+                        <h3 class="intel-title">Historical Intelligence</h3>
+                        <p class="intel-desc">Identify sensitive historical events, national memories, and commemorative dates.</p>
+                    </div>
+                    <div class="intel-arrow">EXECUTE <span>→</span></div>
+                </div>
+
+                <div class="intel-card reveal">
+                    <div class="intel-top">
+                        <span class="intel-mod">MOD_03</span>
+                        <span class="intel-num">03</span>
+                    </div>
+                    <div>
+                        <h3 class="intel-title">Religious Intelligence</h3>
+                        <p class="intel-desc">Check for religious symbols, practices, and culturally sensitive references.</p>
+                    </div>
+                    <div class="intel-arrow">EXECUTE <span>→</span></div>
+                </div>
+
+                <div class="intel-card reveal">
+                    <div class="intel-top">
+                        <span class="intel-mod">MOD_04</span>
+                        <span class="intel-num">04</span>
+                    </div>
+                    <div>
+                        <h3 class="intel-title">Political Intelligence</h3>
+                        <p class="intel-desc">Assess political sensitivity, national identity concerns, and regional issues.</p>
+                    </div>
+                    <div class="intel-arrow">EXECUTE <span>→</span></div>
+                </div>
+
+                <div class="intel-card reveal">
+                    <div class="intel-top">
+                        <span class="intel-mod">MOD_05</span>
+                        <span class="intel-num">05</span>
+                    </div>
+                    <div>
+                        <h3 class="intel-title">Social Intelligence</h3>
+                        <p class="intel-desc">Evaluate gender sensitivity, social expectations, and inclusivity concerns.</p>
+                    </div>
+                    <div class="intel-arrow">EXECUTE <span>→</span></div>
+                </div>
+
+                <div class="intel-card reveal">
+                    <div class="intel-top">
+                        <span class="intel-mod">MOD_06</span>
+                        <span class="intel-num">06</span>
+                    </div>
+                    <div>
+                        <h3 class="intel-title">Localization Intelligence</h3>
+                        <p class="intel-desc">Review language fit, cultural alignment, messaging, and visual appropriateness.</p>
+                    </div>
+                    <div class="intel-arrow">EXECUTE <span>→</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how" class="steps-section">
+        <div class="section-container">
+            <div class="mb-16 reveal">
+                <div class="section-tag">>> 02. EXECUTION_FLOW</div>
+                <h2 class="section-title">From upload to<br>market-ready.</h2>
+            </div>
+
+            <div>
+                <div class="step-row reveal">
+                    <div class="step-num">01</div>
+                    <div class="step-content">
+                        <h3>Upload Campaign</h3>
+                        <p>Enter your campaign details, copy, assets, and target market for comprehensive analysis.</p>
+                    </div>
+                    <div class="step-tag">[INPUT]</div>
+                </div>
+
+                <div class="step-row reveal">
+                    <div class="step-num">02</div>
+                    <div class="step-content">
+                        <h3>AI Analysis</h3>
+                        <p>Our AI evaluates across 6 intelligence modules simultaneously in real-time.</p>
+                    </div>
+                    <div class="step-tag">[PROCESS]</div>
+                </div>
+
+                <div class="step-row reveal">
+                    <div class="step-num">03</div>
+                    <div class="step-content">
+                        <h3>Get Insights</h3>
+                        <p>Receive comprehensive risk scores, actionable recommendations, and safe alternatives.</p>
+                    </div>
+                    <div class="step-tag">[OUTPUT]</div>
+                </div>
+
+                <div class="step-row reveal">
+                    <div class="step-num">04</div>
+                    <div class="step-content">
+                        <h3>Launch Confidently</h3>
+                        <p>Enter new markets with full cultural intelligence and expert-backed guidance.</p>
+                    </div>
+                    <div class="step-tag">[DEPLOY]</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits -->
+    <section id="benefits">
+        <div class="section-container">
+            <div class="benefits-grid">
+                <div class="reveal">
+                    <div class="section-tag">>> 03. SYSTEM_BENEFITS</div>
+                    <h2 class="section-title" style="margin-bottom: 24px;">Why Global Brands Need Hanora</h2>
+                    <p style="color: var(--textMuted); line-height: 1.7;">Entering new markets is complex. Hanora AI makes it simple, safe, and data-driven with comprehensive cultural intelligence.</p>
+                </div>
+                <div>
+                    <div class="benefit-row reveal">
+                        <span class="benefit-text">Avoid costly campaign failures</span>
+                        <span class="benefit-num">[01]</span>
+                    </div>
+                    <div class="benefit-row reveal">
+                        <span class="benefit-text">Enter new markets with confidence</span>
+                        <span class="benefit-num">[02]</span>
+                    </div>
+                    <div class="benefit-row reveal">
+                        <span class="benefit-text">Protect brand reputation globally</span>
+                        <span class="benefit-num">[03]</span>
+                    </div>
+                    <div class="benefit-row reveal">
+                        <span class="benefit-text">AI recommendations in minutes</span>
+                        <span class="benefit-num">[04]</span>
+                    </div>
+                    <div class="benefit-row reveal">
+                        <span class="benefit-text">6 intelligence modules unified</span>
+                        <span class="benefit-num">[05]</span>
+                    </div>
+                    <div class="benefit-row reveal">
+                        <span class="benefit-text">Launch without cultural missteps</span>
+                        <span class="benefit-num">[06]</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats-section">
+        <div class="stats-grid reveal">
+            <div>
+                <div class="stat-num">11+</div>
+                <div class="stat-label">Countries Covered</div>
+            </div>
+            <div>
+                <div class="stat-num">6</div>
+                <div class="stat-label">Intel Modules</div>
+            </div>
+            <div>
+                <div class="stat-num">&lt;5m</div>
+                <div class="stat-label">Analysis Time</div>
+            </div>
+            <div>
+                <div class="stat-num">99%</div>
+                <div class="stat-label">Risk Detection</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-orb"></div>
+        <div class="footer-content">
+            <div class="section-tag reveal" style="margin-bottom: 24px;">>> 04. FINAL_EXECUTION</div>
+            
+            <h2 class="footer-title reveal">
+                Ready to<br>
+                <span class="dim">Launch?</span><span class="blink accent">_</span>
+            </h2>
+            
+            <p class="footer-desc reveal">
+                Join global brands using Hanora AI to enter new markets with confidence and cultural intelligence.
+            </p>
+            
+            <button class="footer-btn reveal">$ init --launch_sequence</button>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="footer-bottom-inner">
+                <div>
+                    <span style="font-weight: 700; color: var(--text);">HANORA AI</span> © 2026 // NAVIGATE CULTURES. LAUNCH GLOBALLY.
+                </div>
+                <div class="footer-links">
+                    <a href="#">[GITHUB]</a>
+                    <a href="#">[LINKEDIN]</a>
+                    <a href="#">[PRIVACY]</a>
+                </div>
+                <div>MADE WITH EMERGENT</div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Boot screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('boot').classList.add('done');
+            }, 2200);
+        });
+
+        // Scroll reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Stagger cards
+        const cards = document.querySelectorAll('.intel-card');
+        const cardObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }, i * 100);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        cards.forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            cardObserver.observe(card);
+        });
+    </script>
+</body>
+</html>
